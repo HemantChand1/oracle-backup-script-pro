@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Oracle Backup Script Pro — Public User Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:    #0b1120;
+    --navy2:   #111827;
+    --navy3:   #1a2540;
+    --blue:    #2563eb;
+    --blue-l:  #3b82f6;
+    --cyan:    #06b6d4;
+    --green:   #10b981;
+    --amber:   #f59e0b;
+    --red:     #ef4444;
+    --text:    #e2e8f0;
+    --muted:   #94a3b8;
+    --border:  #1e2d45;
+    --card:    #131e30;
+    --card2:   #0e1928;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── PAGE WRAPPER ───────────────────── */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 40px 72px;
+  }
+
+  /* ─── HERO ───────────────────────────── */
+  .hero {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    padding: 48px 44px 44px;
+    background: linear-gradient(135deg, #0f1f3d 0%, #0d1b35 40%, #091428 100%);
+    border: 1px solid #1e3358;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(37,99,235,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 20%;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(6,182,212,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(37,99,235,0.18);
+    border: 1px solid rgba(59,130,246,0.35);
+    color: #60a5fa;
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .hero-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #fff 30%, #93c5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 14.5px;
+    color: #8fb3d9;
+    max-width: 520px;
+    margin-bottom: 28px;
+    line-height: 1.65;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .hero-stat .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+  .hero-stat .lbl {
+    font-size: 10.5px;
+    color: #64748b;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .hero-gear {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    opacity: 0.06;
+    user-select: none;
+    line-height: 1;
+    animation: spin 40s linear infinite;
+  }
+  @keyframes spin { from{transform:translateY(-50%) rotate(0deg)} to{transform:translateY(-50%) rotate(360deg)} }
+
+  /* ─── AUTHOR BAR ─────────────────────── */
+  .author-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 22px;
+    margin-bottom: 36px;
+  }
+  .author-avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 17px; font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .author-info { flex: 1; }
+  .author-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: #fff; }
+  .author-role { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .author-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #60a5fa;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .author-link:hover { background: rgba(37,99,235,0.28); }
+
+  /* ─── SECTION TITLE ──────────────────── */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #60a5fa;
+    margin: 36px 0 16px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-icon { font-size: 14px; }
+
+  /* ─── PROBLEM / SOLUTION CARDS ───────── */
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 6px; }
+  .ps-card {
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid;
+  }
+  .ps-card.problem {
+    background: rgba(239,68,68,0.06);
+    border-color: rgba(239,68,68,0.2);
+  }
+  .ps-card.solution {
+    background: rgba(16,185,129,0.06);
+    border-color: rgba(16,185,129,0.2);
+  }
+  .ps-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .ps-card.problem h4 { color: #f87171; }
+  .ps-card.solution h4 { color: #34d399; }
+  .ps-card ul { list-style: none; }
+  .ps-card ul li {
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+    padding: 4px 0;
+    line-height: 1.5;
+  }
+  .ic { flex-shrink: 0; margin-top: 1px; font-size: 11px; }
+
+  /* ─── QUICK FLOW ─────────────────────── */
+  .quick-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+  }
+  .qf-step {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #1a2f56, #162348);
+    border: 1px solid #253d6e;
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #93c5fd;
+    white-space: nowrap;
+  }
+  .qf-num {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .qf-arrow {
+    color: #2d4a7a;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+    padding: 0 6px;
+  }
+
+  /* ─── STEP LIST ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step-card {
+    display: flex;
+    gap: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .step-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--blue), var(--cyan));
+    border-radius: 3px 0 0 3px;
+  }
+  .step-card:hover { border-color: #2d4a7a; }
+  .step-num-badge {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--blue), #1d4ed8);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  }
+  .step-body { flex: 1; }
+  .step-body h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 5px;
+  }
+  .step-body p { font-size: 12.5px; color: #94a3b8; line-height: 1.65; }
+  .step-body code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 5px;
+    padding: 1px 7px;
+    color: #7dd3fc;
+  }
+  .code-block {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    background: #07111f;
+    border: 1px solid #1e3358;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #7dd3fc;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+  .code-block .comment { color: #334d6a; }
+  .code-block .keyword { color: #f472b6; }
+
+  /* ─── ALERT BOX ──────────────────────── */
+  .alert {
+    display: flex;
+    gap: 14px;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border: 1px solid;
+  }
+  .alert.red    { background: rgba(239,68,68,0.07);   border-color: rgba(239,68,68,0.25);   }
+  .alert.amber  { background: rgba(245,158,11,0.07);  border-color: rgba(245,158,11,0.25);  }
+  .alert.green  { background: rgba(16,185,129,0.07);  border-color: rgba(16,185,129,0.25);  }
+  .alert.blue   { background: rgba(37,99,235,0.07);   border-color: rgba(37,99,235,0.25);   }
+  .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert-body h4 { font-family: 'Syne', sans-serif; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+  .alert.red    .alert-body h4 { color: #f87171; }
+  .alert.amber  .alert-body h4 { color: #fbbf24; }
+  .alert.green  .alert-body h4 { color: #34d399; }
+  .alert.blue   .alert-body h4 { color: #60a5fa; }
+  .alert-body p  { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+  .alert-body .code-block { margin-top: 8px; }
+
+  /* ─── OBJECT TYPES GRID ──────────────── */
+  .obj-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .obj-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .obj-pill .emoji { font-size: 20px; margin-bottom: 6px; display: block; }
+  .obj-pill .name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #60a5fa;
+  }
+
+  /* ─── SPOOL RULE ─────────────────────── */
+  .spool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .spool-card {
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid;
+  }
+  .spool-card.green { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.2); }
+  .spool-card.blue  { background: rgba(37,99,235,0.06);  border-color: rgba(37,99,235,0.2);  }
+  .spool-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .spool-card.green h4 { color: #34d399; }
+  .spool-card.blue  h4 { color: #60a5fa; }
+  .spool-card p { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+  .spool-card code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #7dd3fc;
+  }
+
+  /* ─── CONFIG TABLE ───────────────────── */
+  .config-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .config-table th {
+    background: #0f1e35;
+    color: #60a5fa;
+    padding: 10px 14px;
+    text-align: left;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    border-bottom: 1px solid var(--border);
+  }
+  .config-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #94a3b8;
+    vertical-align: top;
+  }
+  .config-table tr:last-child td { border-bottom: none; }
+  .config-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .config-table td:first-child { color: #e2e8f0; font-weight: 500; }
+  .req-badge {
+    display: inline-block;
+    background: rgba(37,99,235,0.2);
+    color: #60a5fa;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  /* ─── OUTPUT FILES ───────────────────── */
+  .output-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .output-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .output-card p { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+  .output-card code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #7dd3fc;
+  }
+
+  /* ─── SHARE / FOOTER CARD ────────────── */
+  .share-card {
+    margin-top: 40px;
+    background: linear-gradient(135deg, #0f1e35 0%, #091428 100%);
+    border: 1px solid #1e3358;
+    border-radius: 20px;
+    padding: 30px 34px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .share-card::before {
+    content: '';
+    position: absolute;
+    right: -40px; bottom: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
+  }
+  .share-avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1d4ed8, #0891b2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.25);
+  }
+  .share-info { flex: 1; }
+  .share-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .share-title { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .share-desc { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.6; }
+  .share-links { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 9px;
+    padding: 9px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-linkedin {
+    background: #0a66c2;
+    color: #fff;
+    border: 1px solid #0a66c2;
+  }
+  .btn-linkedin:hover { background: #0952a0; }
+  .btn-ghost {
+    background: transparent;
+    color: #60a5fa;
+    border: 1px solid rgba(59,130,246,0.3);
+  }
+  .btn-ghost:hover { background: rgba(59,130,246,0.1); }
+
+  /* ─── FOOTER ─────────────────────────── */
+  .footer {
+    margin-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #334155;
+    border-top: 1px solid #0e1928;
+    padding-top: 18px;
+  }
+  .footer strong { color: #475569; }
+
+  /* ─── PRINT BTN ──────────────────────── */
+  .print-btn {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .print-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+  @media print {
+    .print-btn { display: none !important; }
+    .pdf-modal { display: none !important; }
+    body { background: var(--navy) !important; color: var(--text) !important; }
+    .page { padding: 24px 28px; }
+    .hero { page-break-inside: avoid; }
+    .step-card { page-break-inside: avoid; }
+    .ps-grid { page-break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+  }
+
+  /* ─── PDF MODAL ──────────────────────── */
+  .pdf-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+  }
+  .pdf-modal.show { display: flex; }
+  .pdf-modal-box {
+    background: #131e30;
+    border: 1px solid #1e3358;
+    border-radius: 20px;
+    padding: 32px 36px;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .pdf-modal-box h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .pdf-modal-box p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.6; }
+  .pdf-steps { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .pdf-steps li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+  .pdf-step-num {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .pdf-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pdf-dl-btn {
+    flex: 1;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background 0.2s;
+  }
+  .pdf-dl-btn:hover { background: #1d4ed8; }
+  .pdf-close-btn {
+    background: transparent;
+    color: #64748b;
+    border: 1px solid #1e3358;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+  .pdf-close-btn:hover { color: #94a3b8; }
+
+  /* ─── DIVIDER ────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══ HERO ══════════════════════════════════════════ -->
+  <div class="hero">
+    <div class="hero-gear">⚙</div>
+    <div class="hero-tag">
+      <span class="dot"></span>
+      Public Release &nbsp;·&nbsp; Mark 2 &nbsp;·&nbsp; Free Tool
+    </div>
+    <h1>Oracle Backup Script Pro</h1>
+    <p class="hero-sub">
+      A free, browser-based automation tool that converts your Oracle database object file list into a complete, production-ready SQL*Plus backup script — in seconds. No installation. No coding required.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="val">~50 min</div>
+        <div class="lbl">Manual process</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">&lt; 5 min</div>
+        <div class="lbl">With this tool</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">90%+</div>
+        <div class="lbl">Time saved</div>
+      </div>
+      <div class="hero-stat">
+        <div class="val">8</div>
+        <div class="lbl">Object types</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ AUTHOR BAR ═════════════════════════════════════ -->
+  <div class="author-bar">
+    <div class="author-avatar">HC</div>
+    <div class="author-info">
+      <div class="author-name">Hemant Chand</div>
+      <div class="author-role">DevOps Engineer &nbsp;·&nbsp; Oracle Database Automation &nbsp;·&nbsp; Tool Builder</div>
+      <div class="author-role" style="margin-top:2px;">📧 &nbsp;<a href="mailto:hchandraj11@gmail.com" style="color:#60a5fa;text-decoration:none;">hchandraj11@gmail.com</a></div>
+    </div>
+    <a class="author-link" href="https://www.linkedin.com/in/hemant-chand-b31a483b8/" target="_blank">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      Connect on LinkedIn
+    </a>
+  </div>
+
+  <!-- ══ WHY USE THIS TOOL ═══════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">⚡</span> Why use this tool?</div>
+  <div class="ps-grid">
+    <div class="ps-card problem">
+      <h4>❌ &nbsp;Without this tool — Manual Process</h4>
+      <ul>
+        <li><span class="ic">✗</span>Manually type every object name one by one — tedious and error-prone</li>
+        <li><span class="ic">✗</span>Typos in object names cause silent failures or broken DDL output</li>
+        <li><span class="ic">✗</span>No validation — wrong folder type goes undetected until runtime</li>
+        <li><span class="ic">✗</span>No way to know which objects are missing before running</li>
+        <li><span class="ic">✗</span>Spool paths inconsistent across team members</li>
+        <li><span class="ic">✗</span>Must create backup folders manually — risks SP2-0606 errors</li>
+        <li><span class="ic">✗</span>Takes up to 50 minutes for large deployments</li>
+      </ul>
+    </div>
+    <div class="ps-card solution">
+      <h4>✅ &nbsp;With Oracle Backup Script Pro</h4>
+      <ul>
+        <li><span class="ic">✓</span>Paste file list → complete script ready in seconds</li>
+        <li><span class="ic">✓</span>Validates every object type with exact line numbers on error</li>
+        <li><span class="ic">✓</span>Flags missing objects before backup even runs</li>
+        <li><span class="ic">✓</span>Consistent, standardised output every single time</li>
+        <li><span class="ic">✓</span>Backup folder auto-created — no manual steps</li>
+        <li><span class="ic">✓</span>100% browser-based — no install, no login, no data sent anywhere</li>
+        <li><span class="ic">✓</span>Done in under 5 minutes, every time</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ QUICK FLOW ══════════════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">🗺</span> Quick workflow</div>
+  <div class="quick-flow">
+    <div class="qf-step"><span class="qf-num">1</span> Open tool in browser</div>
+    <span class="qf-arrow">›</span>
+    <div class="qf-step"><span class="qf-num">2</span> Set schema &amp; folder</div>
+    <span class="qf-arrow">›</span>
+    <div class="qf-step"><span class="qf-num">3</span> Paste file list</div>
+    <span class="qf-arrow">›</span>
+    <div class="qf-step"><span class="qf-num">4</span> Generate script</div>
+    <span class="qf-arrow">›</span>
+    <div class="qf-step"><span class="qf-num">5</span> Copy / Download</div>
+    <span class="qf-arrow">›</span>
+    <div class="qf-step"><span class="qf-num">6</span> Run in SQL*Plus</div>
+  </div>
+
+  <!-- ══ STEP BY STEP ════════════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">📋</span> Step-by-step instructions</div>
+  <div class="steps">
+
+    <div class="step-card">
+      <div class="step-num-badge">1</div>
+      <div class="step-body">
+        <h4>Open the tool in your browser</h4>
+        <p>The tool runs entirely in your browser — no installation, no setup, no account required. Open the HTML file locally or access it via your team's shared location. Works on any device with a modern browser.</p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num-badge">2</div>
+      <div class="step-body">
+        <h4>Set Your Schema / Owner</h4>
+        <p>Enter your Oracle schema name in the <strong style="color:#fff">Schema / Owner</strong> field. Default is <code>DEMO</code>. Change this to your target schema (e.g. <code>MY_SCHEMA</code>). All DDL queries will filter by this owner name, so make sure it exactly matches your Oracle schema.</p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num-badge">3</div>
+      <div class="step-body">
+        <h4>Set Your Backup Folder Path</h4>
+        <p>Enter the root folder path where all spool output files will be saved. Default is <code>C:\Database\Backup_Folder</code>. You can change this to any path on your system. The script will automatically create the folder if it does not exist — no manual folder creation needed.</p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num-badge">4</div>
+      <div class="step-body">
+        <h4>Paste Your Object File List</h4>
+        <p>Paste the list of Oracle database object file paths into the input box, one path per line. The tool reads the <strong style="color:#fff">folder name</strong> as the object type and the <strong style="color:#fff">filename</strong> (without extension) as the object name. Supports <code>@</code> prefix and both <code>\</code> and <code>/</code> path separators.</p>
+        <div class="code-block">
+<span class="comment">-- Example input — paste paths like these:</span>
+@C:\Database\Sequence\SEQ_OUTAGE_ID.txt
+@C:\Database\Table\TXN_CHECK_IN_OUT.txt
+@C:\Database\View\VW_USER_METADATA.txt
+@C:\Database\Procedure\SP_SAVE_RECORDS.PRC
+@C:\Database\Function\FN_CALC_TAX.sql
+@C:\Database\Package\PKG_UTILITIES.pck
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num-badge">5</div>
+      <div class="step-body">
+        <h4>Click "Generate Script"</h4>
+        <p>The tool validates every line of your input. If an unrecognised Oracle object type folder is found, it shows an error message with the <strong style="color:#fff">exact line number</strong> — so you can fix it quickly and regenerate. On success, a green confirmation message appears and your script is ready below.</p>
+        <div class="alert amber" style="margin-top:10px;">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-body">
+            <h4>Common mistake — Plural folder names</h4>
+            <p>Folder names must be <strong>singular</strong>: use <code>Procedure</code>, not <code>Procedures</code>. Use <code>Table</code>, not <code>Tables</code>. The folder name must exactly match one of the 8 valid Oracle object types.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num-badge">6</div>
+      <div class="step-body">
+        <h4>Copy or Download the Script</h4>
+        <p>Use the <strong style="color:#fff">Copy Script</strong> button to copy to clipboard, or <strong style="color:#fff">Download .sql</strong> to save the file. The script is fully ready to run in Oracle SQL*Plus with no manual editing required.</p>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num-badge">7</div>
+      <div class="step-body">
+        <h4>Run in SQL*Plus</h4>
+        <p>Open SQL*Plus and connect to your Oracle database using your credentials. Run the generated script directly:</p>
+        <div class="code-block">
+<span class="comment">-- Connect and run the backup script</span>
+sqlplus <span class="keyword">YOUR_SCHEMA</span>/password@YOUR_DB @C:\path\to\backup.sql
+
+<span class="comment">-- The script automatically:</span>
+<span class="comment">--  1. Creates the backup folder if it doesn't exist</span>
+<span class="comment">--  2. Runs pre-check for any missing objects</span>
+<span class="comment">--  3. Extracts DDL for all your objects</span>
+<span class="comment">--  4. Spools output to organised files</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ MISSING OBJECT PRE-CHECK ═══════════════════════ -->
+  <div class="section-title"><span class="section-icon">🔍</span> Pre-check — Missing object detection</div>
+  <div class="alert red">
+    <span class="alert-icon">🛡️</span>
+    <div class="alert-body">
+      <h4>Automatic missing object detection — runs before any DDL extraction</h4>
+      <p>The generated script runs a pre-check query against <code>ALL_OBJECTS</code> to identify any object from your input that does not exist in the schema. This runs at the very start of the spool file — before any DDL is extracted — so your team knows upfront exactly what is missing. If all objects exist, the query returns no rows, confirming a clean input.</p>
+      <div class="code-block">
+<span class="comment">-- Sample pre-check output in your spool file:</span>
+PROCEDURE/SP_OLD_PROC  --> does not exist in MY_SCHEMA
+TABLE/TXN_MISSING_TBL  --> does not exist in MY_SCHEMA
+
+<span class="comment">-- If nothing is returned, all objects found ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VALID OBJECT TYPES ══════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">🗂</span> Valid Oracle object types</div>
+  <div class="obj-grid">
+    <div class="obj-pill"><span class="emoji">🔢</span><div class="name">Sequence</div></div>
+    <div class="obj-pill"><span class="emoji">📊</span><div class="name">Table</div></div>
+    <div class="obj-pill"><span class="emoji">👁</span><div class="name">View</div></div>
+    <div class="obj-pill"><span class="emoji">⚙️</span><div class="name">Procedure</div></div>
+    <div class="obj-pill"><span class="emoji">𝑓</span><div class="name">Function</div></div>
+    <div class="obj-pill"><span class="emoji">📦</span><div class="name">Package</div></div>
+    <div class="obj-pill"><span class="emoji">⚡</span><div class="name">Trigger</div></div>
+    <div class="obj-pill"><span class="emoji">📇</span><div class="name">Index</div></div>
+  </div>
+  <div style="height:10px;"></div>
+  <div class="alert amber">
+    <span class="alert-icon">💡</span>
+    <div class="alert-body">
+      <h4>Folder name must be singular and exact</h4>
+      <p>The folder in the file path must exactly match one of the 8 types above (any case is fine). <code>Procedure</code> ✓ &nbsp;|&nbsp; <code>Procedures</code> ✗ &nbsp;|&nbsp; <code>procedure</code> ✓ &nbsp;|&nbsp; <code>Tables</code> ✗</p>
+    </div>
+  </div>
+
+  <!-- ══ SMART SPOOL SPLITTING ══════════════════════════ -->
+  <div class="section-title"><span class="section-icon">📂</span> Smart spool splitting — how output is organised</div>
+  <div class="spool-grid">
+    <div class="spool-card green">
+      <h4>≤ 5 objects → main_backup.txt</h4>
+      <p>All object types with 5 or fewer objects are grouped together and written to <code>main_backup.txt</code> in a single spool session — keeping things simple for smaller deployments.</p>
+    </div>
+    <div class="spool-card blue">
+      <h4>&gt; 5 objects → TypeName_backup.txt</h4>
+      <p>Any object type with more than 5 objects gets its own dedicated spool file — e.g. <code>Procedure_backup.txt</code> or <code>Table_backup.txt</code> — making large DDL outputs easier to audit and manage.</p>
+    </div>
+  </div>
+
+  <!-- ══ OUTPUT FILES ════════════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">📄</span> Output files generated</div>
+  <div class="output-grid">
+    <div class="output-card">
+      <h4>📄 main_backup.txt</h4>
+      <p>Contains DDL for all object types with 5 or fewer objects. Also contains the pre-check missing objects report at the top of the file — check this first after every run.</p>
+    </div>
+    <div class="output-card">
+      <h4>📄 [Type]_backup.txt</h4>
+      <p>Dedicated file for each object type that exceeds 5 objects. Example: <code>Procedure_backup.txt</code>, <code>Table_backup.txt</code>. Keeps large DDL outputs clean and separate.</p>
+    </div>
+  </div>
+
+  <!-- ══ CONFIGURABLE FIELDS ════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">⚙️</span> Configurable fields</div>
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden;">
+    <table class="config-table">
+      <tr>
+        <th>Field</th>
+        <th>Default value</th>
+        <th>What it controls</th>
+        <th>Required?</th>
+      </tr>
+      <tr>
+        <td>Schema / Owner</td>
+        <td><code>DEMO</code></td>
+        <td>Oracle schema — all DDL queries filter by this owner</td>
+        <td><span class="req-badge">Yes</span></td>
+      </tr>
+      <tr>
+        <td>Backup Folder Path</td>
+        <td><code>C:\Database\Backup_Folder</code></td>
+        <td>Root folder for all spool output files — auto-created by script</td>
+        <td><span class="req-badge">Yes</span></td>
+      </tr>
+      <tr>
+        <td>File list input</td>
+        <td>—</td>
+        <td>One <code>@C:\…</code> path per line — source of all object names and types</td>
+        <td><span class="req-badge">Yes</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ══ SECURITY NOTE ══════════════════════════════════ -->
+  <div class="section-title"><span class="section-icon">🔒</span> Security &amp; privacy</div>
+  <div class="alert green">
+    <span class="alert-icon">🛡️</span>
+    <div class="alert-body">
+      <h4>100% client-side — your data never leaves your machine</h4>
+      <p>No data is collected, stored, or transmitted to any server. No login or account required. No confidential database information is needed to use the tool. The entire tool runs inside your browser — it works completely offline. Your schema names, object lists and credentials are never exposed.</p>
+    </div>
+  </div>
+
+  <!-- ══ SHARE CARD ══════════════════════════════════════ -->
+  <div class="share-card">
+    <div class="share-avatar">HC</div>
+    <div class="share-info">
+      <div class="share-name">Hemant Chand</div>
+      <div class="share-title">DevOps Engineer &nbsp;·&nbsp; Oracle Database Automation</div>
+      <div class="share-desc">
+        Built this tool to solve a real pain point in Oracle deployment workflows. If this helps your team, feel free to connect — I share more DevOps tools, scripts, and automation ideas regularly.
+      </div>
+      <div class="share-links">
+        <a class="share-btn btn-linkedin" href="https://www.linkedin.com/in/hemant-chand-b31a483b8/" target="_blank">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          Connect on LinkedIn
+        </a>
+        <a class="share-btn btn-ghost" href="mailto:hchandraj11@gmail.com">
+          📧 &nbsp;hchandraj11@gmail.com
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════ -->
+  <div class="footer">
+    <span><strong>Oracle Backup Script Pro</strong> &nbsp;·&nbsp; Developed by Hemant Chand &nbsp;·&nbsp; Mark 2 &nbsp;·&nbsp; Free to Use &amp; Share</span>
+    <span>No data collected &nbsp;·&nbsp; 100% Browser-based</span>
+  </div>
+
+</div>
+
+<!-- ══ PDF MODAL ════════════════════════════════════════ -->
+<div class="pdf-modal" id="pdfModal" onclick="if(event.target===this)closeModal()">
+  <div class="pdf-modal-box">
+    <h3>💾 Save as PDF</h3>
+    <p>To save this guide as a PDF, follow these quick steps — takes less than 30 seconds:</p>
+    <ul class="pdf-steps">
+      <li><span class="pdf-step-num">1</span><span><strong style="color:#fff">Download the HTML file</strong> using the button below, then open it in <strong style="color:#fff">Chrome, Edge, or Firefox</strong></span></li>
+      <li><span class="pdf-step-num">2</span><span>Press <strong style="color:#fff">Ctrl + P</strong> (Windows) or <strong style="color:#fff">Cmd + P</strong> (Mac) to open the print dialog</span></li>
+      <li><span class="pdf-step-num">3</span><span>Set <strong style="color:#fff">Destination → Save as PDF</strong>, enable <strong style="color:#fff">Background graphics</strong> to keep the dark theme</span></li>
+      <li><span class="pdf-step-num">4</span><span>Click <strong style="color:#fff">Save</strong> — your PDF is ready to share on LinkedIn!</span></li>
+    </ul>
+    <div class="pdf-modal-actions">
+      <button class="pdf-dl-btn" onclick="downloadHTML()">
+        ⬇️ &nbsp;Download HTML File
+      </button>
+      <button class="pdf-close-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<button class="print-btn" onclick="handleSave()">
+  🖨️ &nbsp;Save as PDF
+</button>
+
+<script>
+  function isInIframe() {
+    try { return window.self !== window.top; } catch(e) { return true; }
+  }
+
+  function handleSave() {
+    if (isInIframe()) {
+      document.getElementById('pdfModal').classList.add('show');
+    } else {
+      document.title = 'Oracle_Backup_Script_Pro_Mark2_UserGuide_Public';
+      window.print();
+      setTimeout(() => document.title = 'Oracle Backup Script Pro — User Guide', 2000);
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('pdfModal').classList.remove('show');
+  }
+
+  function downloadHTML() {
+    const html = document.documentElement.outerHTML;
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Oracle_Backup_Script_Pro_UserGuide.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  window.onbeforeprint = () => document.title = 'Oracle_Backup_Script_Pro_Mark2_UserGuide_Public';
+  window.onafterprint  = () => document.title = 'Oracle Backup Script Pro — User Guide';
+</script>
+</body>
+</html>

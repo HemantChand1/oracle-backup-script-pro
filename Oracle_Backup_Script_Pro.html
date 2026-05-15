@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Oracle DDL Backup Script Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; padding: 24px; }
+  h1 { font-size: 1.3rem; font-weight: 700; color: #60a5fa; margin-bottom: 4px; }
+  .subtitle { font-size: 0.8rem; color: #64748b; margin-bottom: 20px; }
+  .card { background: #1e2130; border: 1px solid #2d3348; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  label { font-size: 0.75rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
+  input, textarea { width: 100%; background: #0f1117; border: 1px solid #2d3348; border-radius: 6px; color: #e2e8f0; font-size: 0.85rem; padding: 9px 12px; outline: none; transition: border 0.2s; }
+  input:focus, textarea:focus { border-color: #60a5fa; }
+  textarea { font-family: 'Courier New', monospace; resize: vertical; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  button { padding: 10px 20px; border: none; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: #3b82f6; color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-secondary { background: #1e2130; border: 1px solid #3b82f6; color: #60a5fa; }
+  .btn-secondary:hover { background: #2d3348; }
+  .btn-copy { background: #059669; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .btn-copy:hover { background: #047857; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  #output-area { display: none; }
+  #output { font-family: 'Courier New', monospace; font-size: 0.78rem; background: #0a0c12; border: 1px solid #2d3348; border-radius: 6px; padding: 14px; white-space: pre; overflow-x: auto; max-height: 420px; overflow-y: auto; color: #a3e635; line-height: 1.5; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { font-size: 0.7rem; padding: 3px 10px; border-radius: 99px; font-weight: 600; }
+  .tag-seq   { background: #1e3a5f; color: #60a5fa; }
+  .tag-tbl   { background: #1a3a2a; color: #4ade80; }
+  .tag-view  { background: #3a2a1a; color: #fb923c; }
+  .tag-proc  { background: #3a1a2a; color: #f472b6; }
+  .tag-func  { background: #2a1a3a; color: #a78bfa; }
+  .tag-pkg   { background: #1a2a3a; color: #38bdf8; }
+  .tag-trig  { background: #3a3a1a; color: #facc15; }
+  .tag-idx   { background: #2a3a1a; color: #86efac; }
+  .error { color: #f87171; font-size: 0.82rem; margin-top: 8px; display: none; }
+  .copy-notice { color: #4ade80; font-size: 0.78rem; margin-left: 8px; display: none; }
+  .section-title { font-size: 0.9rem; font-weight: 700; color: #94a3b8; margin-bottom: 12px; border-bottom: 1px solid #2d3348; padding-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<h1>⚙️ Oracle Backup Script Pro</h1>
+<p class="subtitle">Paste your file list → get a ready-to-run SQL*Plus backup script</p>
+
+<div class="card">
+  <div class="section-title">Configuration</div>
+  <div class="row">
+    <div>
+      <label>Schema / Owner</label>
+      <input type="text" id="owner" value="DEMO" placeholder="e.g. DEMO">
+    </div>
+    <div>
+      <label>Backup Folder Base Path</label>
+      <input type="text" id="spoolpath" value="C:\Database\Backup_Folder" placeholder="C:\Database\Backup_Folder">
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">Input — Paste Your File List</div>
+  <label>One path per line (e.g. @C:\Database\Sequence\SEQ_NAME.txt)</label>
+  <textarea id="input" rows="8" placeholder="@C:\Database\Sequence\SEQ_OUTAGE_ID.txt&#10;@C:\Database\Table\TXN_TT_CHECK_IN_OUT.txt&#10;@C:\Database\View\VW_METADATA.txt&#10;@C:\Database\Procedure\SP_SAVE_RECORDS.PRC"></textarea>
+  <div id="error" class="error"></div>
+  <div id="success-notice" style="display:none;color:#4ade80;font-size:0.82rem;margin-top:8px;">✔ Script generated successfully!</div>
+  <div id="tags" class="tag-row"></div>
+  <div class="btn-row">
+    <button class="btn-primary" onclick="generate()">⚡ Generate Script</button>
+    <button class="btn-secondary" onclick="clearAll()">✕ Clear</button>
+  </div>
+</div>
+
+<div id="output-area" class="card">
+  <div class="section-title">Generated SQL*Plus Script</div>
+  <pre id="output"></pre>
+  <div class="btn-row">
+    <button class="btn-copy" onclick="copyScript()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy Script
+    </button>
+    <button class="btn-secondary" onclick="downloadScript()">⬇ Download .sql</button>
+    <span class="copy-notice" id="copy-notice">✔ Copied!</span>
+  </div>
+</div>
+
+<script>
+const TYPE_MAP = {
+  'sequence':  { ddl: 'SEQUENCE',  label: 'SEQUENCES',  tag: 'tag-seq'  },
+  'table':     { ddl: 'TABLE',     label: 'TABLES',     tag: 'tag-tbl'  },
+  'view':      { ddl: 'VIEW',      label: 'VIEWS',      tag: 'tag-view' },
+  'procedure': { ddl: 'PROCEDURE', label: 'PROCEDURES', tag: 'tag-proc' },
+  'function':  { ddl: 'FUNCTION',  label: 'FUNCTIONS',  tag: 'tag-func' },
+  'package':   { ddl: 'PACKAGE',   label: 'PACKAGES',   tag: 'tag-pkg'  },
+  'trigger':   { ddl: 'TRIGGER',   label: 'TRIGGERS',   tag: 'tag-trig' },
+  'index':     { ddl: 'INDEX',     label: 'INDEXES',    tag: 'tag-idx'  },
+};
+
+const ORDER = ['SEQUENCE','TABLE','VIEW','PROCEDURE','FUNCTION','PACKAGE','TRIGGER','INDEX'];
+
+function parseLine(line) {
+  line = line.trim();
+  if (!line) return null;
+  const path  = line.startsWith('@') ? line.slice(1) : line;
+  const parts = path.replace(/\//g, '\\').split('\\');
+  if (parts.length < 2) return null;
+  const filename  = parts[parts.length - 1];
+  const folder    = parts[parts.length - 2];
+  const folderKey = folder.toLowerCase();
+  const objName   = filename.replace(/\.[^.]+$/, '').toUpperCase();
+  const typeInfo  = TYPE_MAP[folderKey] || null;
+  return typeInfo
+    ? { ddl: typeInfo.ddl, label: typeInfo.label, tag: typeInfo.tag, name: objName, invalid: false }
+    : { invalid: true, folder: folder, line: line };
+}
+
+function generate() {
+  const lines  = document.getElementById('input').value.split('\n');
+  const owner  = document.getElementById('owner').value.trim() || 'DEMO';
+  const folder = document.getElementById('spoolpath').value.trim().replace(/\\+$/, '') || 'C:\\Database\\Backup_Folder';
+  const mainSpool = `${folder}\\main_backup.txt`;
+  const errEl  = document.getElementById('error');
+  errEl.style.display = 'none';
+
+  const groups     = {};
+  const badFolders = [];
+
+  for (const [idx, line] of lines.entries()) {
+    const p = parseLine(line);
+    if (!p) continue;
+    if (p.invalid) {
+      badFolders.push({ folder: p.folder, line: p.line, lineNum: idx + 1 });
+      continue;
+    }
+    if (!groups[p.ddl]) groups[p.ddl] = { label: p.label, tag: p.tag, names: [] };
+    if (!groups[p.ddl].names.includes(p.name))
+      groups[p.ddl].names.push(p.name);
+  }
+
+  if (badFolders.length > 0) {
+    const valid   = Object.keys(TYPE_MAP).map(k => k.charAt(0).toUpperCase() + k.slice(1)).join(', ');
+    const details = badFolders.map(b => `Line ${b.lineNum}: "${b.folder}" → ${b.line}`).join('\n');
+    errEl.style.whiteSpace = 'pre';
+    errEl.textContent = `❌ Invalid Oracle object type folder(s) found. Kindly check your input correctly.\n\n${details}\n\nValid Oracle object types: ${valid}.`;
+    errEl.style.display = 'block';
+    document.getElementById('output-area').style.display = 'none';
+    return;
+  }
+
+  if (Object.keys(groups).length === 0) {
+    errEl.textContent = '⚠ No recognisable object paths found. Folder name must be an exact Oracle object type (e.g. Procedure, Table, View, Sequence, Function, Package, Trigger, Index).';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  // Render tags
+  const tagRow = document.getElementById('tags');
+  tagRow.innerHTML = '';
+  for (const dt of ORDER) {
+    if (!groups[dt]) continue;
+    const g = groups[dt];
+    tagRow.innerHTML += `<span class="tag ${g.tag}">${g.label}: ${g.names.length}</span>`;
+  }
+
+  const SPLIT_THRESHOLD = 5;
+  const smallTypes = ORDER.filter(dt => groups[dt] && groups[dt].names.length <= SPLIT_THRESHOLD);
+  const largeTypes = ORDER.filter(dt => groups[dt] && groups[dt].names.length >  SPLIT_THRESHOLD);
+
+  const sep = '-- ============================================================';
+  let s = '';
+
+  s += `${sep}\n`;
+  s += `-- Script generated with Oracle Backup Script Pro by Hemant Chand\n`;
+  s += `${sep}\n`;
+  s += `-- HOW TO RUN:\n`;
+  s += `-- sqlplus ${owner}/password@YOURDB @C:\\Database\\backup.sql\n`;
+  s += `${sep}\n`;
+  s += `--Step 1 --\n`;
+  s += `-- Creating backup folder if it does not exist\n`;
+  s += `HOST mkdir "${folder}" 2>nul\n\n`;
+  s += `SET ECHO          OFF\n`;
+  s += `SET FEEDBACK      OFF\n`;
+  s += `SET HEADING       OFF\n`;
+  s += `SET VERIFY        OFF\n`;
+  s += `SET TERMOUT       ON\n`;
+  s += `SET PAGESIZE      0\n`;
+  s += `SET LONG          10000000\n`;
+  s += `SET LONGCHUNKSIZE 10000000\n`;
+  s += `SET LINESIZE      32767\n`;
+  s += `SET TRIMSPOOL     ON\n`;
+  s += `SET TRIMOUT       ON\n`;
+  s += `SET NUMWIDTH      20\n`;
+  s += `COLUMN ddl_output FORMAT A32767 WORD_WRAPPED\n`;
+  s += `BEGIN\n`;
+  s += `    DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'SQLTERMINATOR',      TRUE);\n`;
+  s += `    DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'PRETTY',             TRUE);\n`;
+  s += `    DBMS_METADATA.SET_TRANSFORM_PARAM(DBMS_METADATA.SESSION_TRANSFORM, 'SEGMENT_ATTRIBUTES', FALSE);\n`;
+  s += `END;\n/\n`;
+  s += `-- Step 2 -- Small object types run in one go. Large types (>5 objects) each have their own spool block.\n`;
+
+  function writeBlock(dt) {
+    const g = groups[dt];
+    const namesFormatted = g.names.map(n => `'${n}'`).join(', ');
+    const padded = g.label.padStart(Math.floor((44 + g.label.length) / 2), ' ');
+    s += `${sep}\n`;
+    s += `PROMPT ${sep}\n`;
+    s += `PROMPT --${padded.padEnd(44, ' ')}--\n`;
+    s += `PROMPT ${sep}\n`;
+    s += `SELECT DBMS_METADATA.GET_DDL('${dt}', object_name, owner) AS ddl_output\n`;
+    s += `FROM   ALL_OBJECTS\n`;
+    s += `WHERE  object_type = '${dt}'\n`;
+    s += `AND    owner       = '${owner}'\n`;
+    s += `AND    object_name IN (${namesFormatted});\n`;
+  }
+
+  // ── PRE-CHECK: List all objects that may not exist in the schema ──
+  s += `${sep}\n`;
+  s += `-- PRE-CHECK: Objects not found in schema ${owner}\n`;
+  s += `${sep}\n`;
+  s += `PROMPT ${sep}\n`;
+  s += `PROMPT --         PRE-CHECK: Missing Objects in ${owner}          --\n`;
+  s += `PROMPT ${sep}\n`;
+  s += `SPOOL ${mainSpool};\n`;
+  s += `PROMPT ${sep}\n`;
+  s += `PROMPT --         PRE-CHECK: Missing Objects in ${owner}          --\n`;
+  s += `PROMPT ${sep}\n`;
+
+  // Build a UNION ALL query for every object across all types
+  const allUnionLines = [];
+  for (const dt of ORDER) {
+    if (!groups[dt]) continue;
+    for (const name of groups[dt].names) {
+      allUnionLines.push(
+        `SELECT '${dt}' AS object_type, '${name}' AS object_name FROM DUAL`
+      );
+    }
+  }
+
+  s += `SELECT\n`;
+  s += `    i.object_type || '/' || i.object_name ||\n`;
+  s += `    ' --> does not exist in ${owner}' AS missing_objects\n`;
+  s += `FROM (\n`;
+  s += allUnionLines.map((l, i) => `    ${i === 0 ? ' ' : 'UNION ALL '}${l}\n`).join('');
+  s += `) i\n`;
+  s += `WHERE NOT EXISTS (\n`;
+  s += `    SELECT 1 FROM ALL_OBJECTS o\n`;
+  s += `    WHERE  o.owner       = '${owner}'\n`;
+  s += `    AND    o.object_type = i.object_type\n`;
+  s += `    AND    o.object_name = i.object_name\n`;
+  s += `);\n`;
+  s += `SPOOL OFF\n\n`;
+
+  if (smallTypes.length > 0) {
+    s += `-- All object types with 5 or fewer objects are grouped here (single spool run)\n`;
+    s += `SPOOL ${mainSpool};\n`;
+    for (const dt of smallTypes) writeBlock(dt);
+    s += `${sep}\n`;
+    s += `SPOOL OFF\n\n`;
+  }
+
+  for (const dt of largeTypes) {
+    const typeSpool = `${folder}\\${dt.charAt(0) + dt.slice(1).toLowerCase()}_backup.txt`;
+    s += `-- ${groups[dt].label} (${groups[dt].names.length} objects) — dedicated spool file\n`;
+    s += `SPOOL ${typeSpool};\n`;
+    writeBlock(dt);
+    s += `${sep}\n`;
+    s += `SPOOL OFF\n\n`;
+  }
+
+  s += `${sep}\n`;
+  s += `--Step 3 --\n`;
+  s += `EXIT\n`;
+
+  document.getElementById('output').textContent = s;
+  document.getElementById('output-area').style.display = 'block';
+  document.getElementById('output-area').scrollIntoView({ behavior: 'smooth' });
+
+  errEl.style.display = 'none';
+  const successEl = document.getElementById('success-notice');
+  successEl.style.display = 'block';
+  setTimeout(() => successEl.style.display = 'none', 3000);
+}
+
+function clearAll() {
+  document.getElementById('input').value = '';
+  document.getElementById('tags').innerHTML = '';
+  document.getElementById('output-area').style.display = 'none';
+  document.getElementById('error').style.display = 'none';
+  document.getElementById('success-notice').style.display = 'none';
+}
+
+function copyScript() {
+  const text = document.getElementById('output').textContent;
+  const n = document.getElementById('copy-notice');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        n.style.display = 'inline';
+        setTimeout(() => n.style.display = 'none', 2000);
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  } catch(e) {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  const n = document.getElementById('copy-notice');
+  n.style.display = 'inline';
+  setTimeout(() => n.style.display = 'none', 2000);
+}
+
+function downloadScript() {
+  const text = document.getElementById('output').textContent;
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup.sql';
+  a.click();
+}
+</script>
+</body>
+</html>
